@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía: Mercado de Nutrición Virtual en Bucaramanga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Brilliant Blues -->
+    <!-- Application Structure Plan: The infographic is structured as a narrative, single-page scrollable experience. It starts with a compelling hook about the Bucaramanga market opportunity, followed by a section detailing the city's strong demographic and economic profile using large stats and a bar chart. The core of the infographic is the detailed breakdown of the five audience segments, each presented in its own card with a donut chart for key motivations and clear text for other attributes. The final section visualizes the recommended digital marketing strategies. This linear, storytelling structure was chosen to guide the user logically from the general market context to specific, actionable insights, making the complex report data easy to follow and understand. -->
+    <!-- Visualization & Content Choices: 
+        - Market Stats (PIB, Population): Goal: Inform. Method: Large, bold text ("Single Big Number"). Justification: Creates immediate impact and highlights key figures from the report.
+        - Socioeconomic Strata: Goal: Compare. Method: Bar Chart (Chart.js). Justification: Effectively compares the distribution of population across different strata.
+        - Key Motivations per Segment: Goal: Compare/Inform. Method: Donut Chart (Chart.js). Justification: Visually represents the primary drivers for each audience segment in a simple, digestible format.
+        - Digital Platform Usage: Goal: Compare. Method: Horizontal Bar Chart (Chart.js). Justification: Clearly ranks and compares the popularity of digital platforms for marketing.
+        - All charts are implemented using Chart.js for its Canvas rendering capabilities, ensuring no SVG is used. The label wrapping and tooltip configuration requirements are met for all instances.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F4F8; /* Light Blue-Gray background */
+        }
+        .text-primary { color: #005A9C; }
+        .text-secondary { color: #007BFF; }
+        .bg-primary { background-color: #005A9C; }
+        .bg-secondary { background-color: #007BFF; }
+        .bg-accent { background-color: #58B4FF; }
+        .border-primary { border-color: #005A9C; }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .stat-card {
+            border-left: 5px solid #58B4FF;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 250px;
+            width: 100%;
+            max-width: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-700 antialiased">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+
+        <header class="text-center mb-12 md:mb-16">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-primary mb-4">El Mercado de Nutrición Virtual en Bucaramanga</h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Una oportunidad digital impulsada por un poder adquisitivo superior y una alta conectividad.</p>
+        </header>
+
+        <section id="market-overview" class="mb-12 md:mb-16">
+            <h2 class="text-3xl font-bold text-center text-primary mb-8">Un Vistazo al Potencial de Bucaramanga</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6 text-center">
+                    <p class="text-5xl md:text-6xl font-bold text-secondary">78.1%</p>
+                    <p class="mt-2 font-semibold">De la población es adulta</p>
+                    <p class="text-sm text-gray-500 mt-1">Un mercado masivo y accesible de 483,686 personas.</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <p class="text-5xl md:text-6xl font-bold text-secondary">$9,284</p>
+                    <p class="mt-2 font-semibold">PIB per cápita (USD)</p>
+                    <p class="text-sm text-gray-500 mt-1">Superando significativamente el promedio nacional de $6,649.</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <p class="text-5xl md:text-6xl font-bold text-secondary">53.3%</p>
+                    <p class="mt-2 font-semibold">Son mujeres</p>
+                    <p class="text-sm text-gray-500 mt-1">Un segmento clave, a menudo gestoras de la salud familiar.</p>
+                </div>
+                <div class="card p-6 lg:col-span-3">
+                    <h3 class="text-xl font-bold text-center text-primary mb-4">Distribución por Estrato Socioeconómico</h3>
+                    <p class="text-center text-gray-600 mb-4 max-w-2xl mx-auto">La consolidada clase media (estratos 3 y 4) representa una sólida base de consumidores con capacidad de gasto en servicios de bienestar.</p>
+                    <div class="chart-container" style="height: 300px; max-width: 700px;">
+                        <canvas id="strataChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="segments" class="mb-12 md:mb-16">
+            <h2 class="text-3xl font-bold text-center text-primary mb-8">5 Segmentos de Audiencia Clave</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+
+                <div class="card p-6 md:col-span-2 xl:col-span-1">
+                    <h3 class="text-2xl font-bold text-secondary mb-4">1. Ejecutivos Conscientes</h3>
+                    <p class="mb-4">Profesionales (30-55 años) que buscan optimizar su salud para un alto rendimiento. Valoran la eficiencia y los resultados medibles.</p>
+                    <div class="chart-container" style="height:220px; max-width:220px;">
+                        <canvas id="executivesChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Plataformas:</strong> LinkedIn, YouTube</p>
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Precio dispuesto a pagar:</strong> $180k - $270k</p>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold text-secondary mb-4">2. Fitness Digitales</h3>
+                    <p class="mb-4">Individuos (25-45 años) enfocados en la transformación corporal y un estilo de vida activo. Buscan resultados visibles.</p>
+                    <div class="chart-container" style="height:220px; max-width:220px;">
+                        <canvas id="fitnessChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Plataformas:</strong> TikTok, Instagram</p>
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Precio dispuesto a pagar:</strong> $120k - $180k</p>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold text-secondary mb-4">3. Pilares del Hogar</h3>
+                    <p class="mb-4">Principalmente mujeres (35-60 años) que priorizan la nutrición y salud de toda su familia. Buscan practicidad.</p>
+                    <div class="chart-container" style="height:220px; max-width:220px;">
+                        <canvas id="familyChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Plataformas:</strong> Facebook, YouTube</p>
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Precio dispuesto a pagar:</strong> $150k - $200k</p>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold text-secondary mb-4">4. Gestores de Salud</h3>
+                    <p class="mb-4">Personas (45-70+ años) que manejan condiciones crónicas a través de la nutrición. Valoran la credibilidad experta.</p>
+                    <div class="chart-container" style="height:220px; max-width:220px;">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Plataformas:</strong> Facebook, YouTube</p>
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Precio dispuesto a pagar:</strong> $180k - $270k</p>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-2xl font-bold text-secondary mb-4">5. Nativos del Bienestar</h3>
+                    <p class="mb-4">Jóvenes (18-29 años) que integran el bienestar en su vida digital. Buscan autenticidad y accesibilidad.</p>
+                    <div class="chart-container" style="height:220px; max-width:220px;">
+                        <canvas id="youthChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Plataformas:</strong> TikTok, Instagram</p>
+                        <p class="stat-card p-2 rounded-md bg-gray-50"><strong class="text-primary">Precio dispuesto a pagar:</strong> $100k - $150k</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategy">
+            <h2 class="text-3xl font-bold text-center text-primary mb-8">Estrategias de Marketing Digital Recomendadas</h2>
+            <div class="card p-6 md:p-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-xl font-bold text-primary mb-4">Canales Digitales Clave</h3>
+                        <p class="text-gray-600 mb-6">El contenido en video es el rey. La estrategia debe centrarse en las plataformas con mayor engagement, adaptando el formato a cada audiencia.</p>
+                        <div class="chart-container" style="height: 300px; max-width: 500px;">
+                            <canvas id="platformChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="stat-card p-4 rounded-lg bg-gray-50">
+                            <h4 class="font-bold text-lg text-primary">Personalización del Contenido</h4>
+                            <p>Crear mensajes que resuenen con los desafíos y aspiraciones de cada segmento. Desde optimización del rendimiento para ejecutivos hasta recetas familiares para los pilares del hogar.</p>
+                        </div>
+                        <div class="stat-card p-4 rounded-lg bg-gray-50">
+                            <h4 class="font-bold text-lg text-primary">Construir Autoridad y Confianza</h4>
+                            <p>Posicionarse como una fuente experta para contrarrestar la desinformación. Fomentar testimonios y reseñas para construir credibilidad, ya que influyen más que la publicidad tradicional.</p>
+                        </div>
+                        <div class="stat-card p-4 rounded-lg bg-gray-50">
+                            <h4 class="font-bold text-lg text-primary">Optimización de Horarios</h4>
+                            <p>Publicar contenido en los picos de conexión: mañanas (7-9 AM) y tardes-noches (5-8 PM) en días laborales para maximizar el alcance y la interacción.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer class="text-center p-6 mt-8 bg-primary text-white">
+        <p>Infografía basada en el informe "Segmentación de Audiencia para un Servicio de Nutricionista Virtual en Bucaramanga".</p>
+    </footer>
+
+    <script>
+        const chartTooltipPlugin = {
+            tooltip: {
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        if (Array.isArray(label)) {
+                            return label.join(' ');
+                        }
+                        return label;
+                    }
+                }
+            }
+        };
+
+        const wrapLabel = (label) => {
+            const maxLength = 16;
+            if (label.length <= maxLength) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxLength) {
+                    lines.push(currentLine.trim());
+                    currentLine = '';
+                }
+                currentLine += word + ' ';
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        };
+
+        new Chart(document.getElementById('strataChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Estrato 1', 'Estrato 2', 'Estrato 3', 'Estrato 4', 'Estrato 5', 'Estrato 6'],
+                datasets: [{
+                    label: '% de la Población',
+                    data: [5, 15, 40, 30, 5, 5],
+                    backgroundColor: '#58B4FF',
+                    borderColor: '#007BFF',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    ...chartTooltipPlugin
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        const createDonutChart = (elementId, labels, data) => {
+            new Chart(document.getElementById(elementId), {
+                type: 'doughnut',
+                data: {
+                    labels: labels.map(wrapLabel),
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#005A9C', '#007BFF', '#58B4FF'],
+                        borderColor: '#F0F4F8',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 15, padding: 15 } },
+                        ...chartTooltipPlugin
+                    }
+                }
+            });
+        };
+
+        createDonutChart('executivesChart', ['Optimizar Rendimiento', 'Salud Preventiva', 'Manejo Estrés'], [50, 35, 15]);
+        createDonutChart('fitnessChart', ['Pérdida de Peso', 'Masa Muscular', 'Estilo de Vida'], [45, 30, 25]);
+        createDonutChart('familyChart', ['Nutrición Infantil', 'Salud Familiar', 'Ahorro y Practicidad'], [55, 35, 10]);
+        createDonutChart('healthChart', ['Manejo Enfermedad', 'Mejorar Calidad de Vida', 'Reducir Medicamentos'], [60, 30, 10]);
+        createDonutChart('youthChart', ['Bienestar General', 'Contrarrestar Desinformación', 'Sostenibilidad'], [40, 35, 25]);
+
+        new Chart(document.getElementById('platformChart'), {
+            type: 'bar',
+            data: {
+                labels: ['YouTube', 'TikTok', 'Facebook', 'Instagram', 'LinkedIn'],
+                datasets: [{
+                    label: '% de Uso (Población General)',
+                    data: [74.5, 79.5, 69.2, 38.4, 30.1],
+                    backgroundColor: ['#005A9C', '#58B4FF', '#007BFF', '#89CFF0', '#003F6B'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    ...chartTooltipPlugin
+                },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+
+    </script>
+</body>
+</html>
